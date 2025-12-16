@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catch My Sorry 💖</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #ffd1dc 0%, #e6d5f0 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .screen {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 30px;
+            padding: 3rem 2rem;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+            animation: cardFloat 3s ease-in-out infinite;
+        }
+
+        @keyframes cardFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        h1 {
+            font-size: 2rem;
+            color: #d63384;
+            margin-bottom: 1rem;
+        }
+
+        p {
+            font-size: 1.1rem;
+            color: #6c757d;
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+
+        button {
+            background: linear-gradient(135deg, #ff6b9d 0%, #c239b3 100%);
+            color: white;
+            border: none;
+            padding: 1rem 3rem;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(255, 107, 157, 0.3);
+            animation: buttonPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes buttonPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 15px 40px rgba(255, 107, 157, 0.5);
+        }
+
+        #gameScreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: linear-gradient(135deg, #ffd1dc 0%, #e6d5f0 100%);
+        }
+
+        #counter {
+            position: fixed;
+            top: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.9);
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #d63384;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            z-index: 100;
+        }
+
+        .bubble {
+            position: fixed;
+            width: 80px;
+            height: 80px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            transition: all 0.3s ease;
+            animation: fall linear;
+        }
+
+        .bubble:hover {
+            transform: scale(1.2);
+        }
+
+        @keyframes fall {
+            to {
+                top: 110vh;
+            }
+        }
+
+        .message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(255, 255, 255, 0.95);
+            padding: 2rem 3rem;
+            border-radius: 30px;
+            font-size: 1.5rem;
+            color: #d63384;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+            animation: messageAppear 0.8s ease;
+            pointer-events: none;
+            z-index: 200;
+        }
+
+        @keyframes messageAppear {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+            50% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
+            100% { opacity: 1; transform: translate(-50%, -50%) scale(0.8); }
+        }
+
+        .floating-heart {
+            position: fixed;
+            font-size: 2rem;
+            animation: floatUp 4s ease-in infinite;
+            pointer-events: none;
+            opacity: 0.8;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateY(-100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        @media (max-width: 600px) {
+            h1 { font-size: 1.5rem; }
+            p { font-size: 1rem; }
+            button { padding: 0.8rem 2rem; font-size: 1rem; }
+            .bubble { width: 60px; height: 60px; font-size: 1.2rem; }
+            #counter { font-size: 1.1rem; padding: 0.8rem 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <div id="startScreen" class="screen active">
+        <div class="card">
+            <h1>I messed up... 💔</h1>
+            <p>Can you catch my sorry?</p>
+            <button onclick="startGame()">Start</button>
+        </div>
+    </div>
+
+    <div id="gameScreen" class="screen">
+        <div id="counter">Sorry Collected: 0 / 10</div>
+    </div>
+
+    <div id="finalScreen" class="screen">
+        <div class="card">
+            <h1>You caught all my sorry 💖</h1>
+            <p>I'm truly sorry from my heart.</p>
+            <button onclick="location.reload()">Forgive Me?</button>
+        </div>
+    </div>
+
+    <script>
+        let collected = 0;
+        let gameInterval;
+        const messages = [
+            "I care about you ❤️",
+            "You mean everything to me",
+            "I messed up and I know it",
+            "Please forgive me 🥺",
+            "I promise to do better"
+        ];
+        const bubbleTexts = ["SORRY", "❤️"];
+
+        function startGame() {
+            document.getElementById('startScreen').classList.remove('active');
+            document.getElementById('gameScreen').classList.add('active');
+            
+            gameInterval = setInterval(createBubble, 1000);
+        }
+
+        function createBubble() {
+            if (collected >= 10) return;
+
+            const bubble = document.createElement('div');
+            bubble.className = 'bubble';
+            bubble.textContent = bubbleTexts[Math.floor(Math.random() * bubbleTexts.length)];
+            bubble.style.left = Math.random() * (window.innerWidth - 80) + 'px';
+            bubble.style.top = '-80px';
+            bubble.style.animationDuration = (Math.random() * 3 + 4) + 's';
+
+            bubble.addEventListener('click', function() {
+                collected++;
+                document.getElementById('counter').textContent = `Sorry Collected: ${collected} / 10`;
+                
+                const message = document.createElement('div');
+                message.className = 'message';
+                message.textContent = messages[Math.floor(Math.random() * messages.length)];
+                document.body.appendChild(message);
+                
+                setTimeout(() => message.remove(), 1500);
+                bubble.remove();
+
+                if (collected === 10) {
+                    clearInterval(gameInterval);
+                    setTimeout(showFinalScreen, 1000);
+                }
+            });
+
+            document.getElementById('gameScreen').appendChild(bubble);
+
+            setTimeout(() => {
+                if (bubble.parentNode) bubble.remove();
+            }, parseFloat(bubble.style.animationDuration) * 1000);
+        }
+
+        function showFinalScreen() {
+            document.getElementById('gameScreen').classList.remove('active');
+            document.getElementById('finalScreen').classList.add('active');
+            
+            setInterval(() => {
+                const heart = document.createElement('div');
+                heart.className = 'floating-heart';
+                heart.textContent = '💖';
+                heart.style.left = Math.random() * 100 + '%';
+                heart.style.bottom = '-50px';
+                heart.style.animationDelay = Math.random() * 2 + 's';
+                document.body.appendChild(heart);
+                
+                setTimeout(() => heart.remove(), 4000);
+            }, 300);
+        }
+    </script>
+</body>
+</html>
